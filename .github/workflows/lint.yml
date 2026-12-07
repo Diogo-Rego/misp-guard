@@ -8,7 +8,7 @@ permissions:
 jobs:
   ruff:
     name: Ruff
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -24,3 +24,19 @@ jobs:
         with:
           args: "format --check --diff"
           src: "./src"
+
+  trivy:
+    name: Trivy Security Scan
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Run Trivy Scanner
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          scanners: "secret"
+          # trivy-config: ".trivy.yaml"
+          exit-code: "1"
