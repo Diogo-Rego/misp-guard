@@ -1,0 +1,40 @@
+name: sbom
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  sbom:
+    name: Generate SBOM
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install runtime dependencies
+        run: |
+          python -m venv .sbom-venv
+          .sbom-venv/bin/python -m pip install --upgrade pip
+          .sbom-venv/bin/pip install --no-cache-dir -r src/requirements.txt
+
+      - name: Generate SBOM
+        uses: anchore/sbom-action@v0.24.4
+        with:
+          path: ./.sbom-venv
+          format: spdx-json
+          output-file: misp-guard.spdx.json
+          artifact-name: misp-guard.spdx.json
