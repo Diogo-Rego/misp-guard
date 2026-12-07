@@ -8,6 +8,7 @@ import logging
 import logging.config
 import re
 from functools import lru_cache
+from os import makedirs
 from os.path import abspath, dirname, exists
 from urllib.parse import urlparse
 
@@ -20,6 +21,11 @@ from watchdog.observers import Observer
 
 with open("logging.yaml", "r") as f:
     yaml_config = yaml.safe_load(f.read())
+    for handler in (yaml_config or {}).get("handlers", {}).values():
+        if isinstance(handler, dict) and handler.get("filename"):
+            log_dir = dirname(handler["filename"])
+            if log_dir:
+                makedirs(log_dir, exist_ok=True)
     logging.config.dictConfig(yaml_config)
 
 
