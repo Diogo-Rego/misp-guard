@@ -15,7 +15,7 @@ permissions:
 jobs:
   sbom:
     name: Generate SBOM
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -38,3 +38,4 @@ jobs:
           format: spdx-json
           output-file: misp-guard.spdx.json
           artifact-name: misp-guard.spdx.json
+          dependency-snapshot: true
